@@ -38,7 +38,7 @@
     passes because the package is structurally fine.
 
 .EXAMPLE
-    ./tools/pack-release.ps1 -Version 1.3.0
+    ./tools/pack-release.ps1 -Version 1.3.1
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
@@ -136,6 +136,12 @@ foreach ($probe in @('bin\ThrumHapticsPlugin.dll', 'bin\ThrumHapticsSettings.exe
         throw "staging is missing $probe"
     }
 }
+
+# The macOS settings app must be ONE file. The Logi Marketplace removes SkiaSharp
+# files from the package it distributes, and a loose copy here would mean the
+# settings window crashing for every Marketplace user again (issue #3).
+$loose = Get-ChildItem (Join-Path $staging 'bin\mac') -File | Where-Object { $_.Name -match '(?i)skiasharp' }
+if ($loose) { throw "macOS settings app is not bundled; loose files: $($loose.Name -join ', ')" }
 
 $stale = Get-ChildItem $staging -Recurse -File | Where-Object { $_.Name -match '(?i)mxhaptic' }
 if ($stale) { throw "Files from the old plugin name survived: $($stale.Name -join ', ')" }

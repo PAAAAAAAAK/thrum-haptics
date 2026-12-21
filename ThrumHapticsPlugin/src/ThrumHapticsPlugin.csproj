@@ -97,33 +97,24 @@
        own sake. Both compile in the same HapticEvents.cs and Waveforms.cs, so the
        event catalogue cannot drift between them. -->
   <Target Name="BuildMacSettingsApp" BeforeTargets="PostBuildEvent" Condition="'$(IsMacBuild)' == 'true'">
-    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)..\..\ThrumHapticsSettingsMac\ThrumHapticsSettingsMac.csproj&quot; -c $(Configuration) --nologo -v quiet" />
+    <!-- PUBLISH, not build: the settings app ships as a single file (see
+         ThrumHapticsSettingsMac.csproj for why), and only publish bundles. -->
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\..\ThrumHapticsSettingsMac\ThrumHapticsSettingsMac.csproj&quot; -c $(Configuration) --nologo -v quiet" />
   </Target>
 
   <Target Name="CopyMacSettingsApp" AfterTargets="PostBuildEvent" Condition="'$(IsMacBuild)' == 'true'">
-    <ItemGroup>
-      <MacSettingsAppFiles Include="$(MSBuildThisFileDirectory)..\..\ThrumHapticsSettingsMac\bin\$(Configuration)\**\*.*"
-                           Exclude="$(MSBuildThisFileDirectory)..\..\ThrumHapticsSettingsMac\bin\$(Configuration)\**\*.pdb" />
-    </ItemGroup>
-    <Copy SourceFiles="@(MacSettingsAppFiles)" DestinationFolder="$(OutputPath)%(RecursiveDir)" />
+    <!-- The publish folder only: the bundled executable and the icon beside it.
+         Not the build output, whose loose assemblies are exactly what the bundle
+         exists to replace.
 
-    <!-- Avalonia.Desktop is a meta-package that drags in EVERY windowing backend,
-         so a macOS-only build ships Win32, X11 and D-Bus assemblies it can never
-         load. UsePlatformDetect picks the backend for the running OS, so the
-         others are simply absent rather than missed. Worth doing: this package
-         is already ~28MB against 390KB on Windows, and dead platform code is the
-         cheapest of that to give back. -->
+         The foreign windowing backends (Win32, X11, D-Bus) that used to be deleted
+         here are inside the bundle now. Taking them out would leave the bundle's
+         own dependency list naming files it does not contain, which is a worse
+         thing to ship untested than the few MB they cost. -->
     <ItemGroup>
-      <ForeignBackend Include="$(OutputPath)Avalonia.Win32.dll" />
-      <ForeignBackend Include="$(OutputPath)Avalonia.Win32.Automation.dll" />
-      <ForeignBackend Include="$(OutputPath)Avalonia.X11.dll" />
-      <ForeignBackend Include="$(OutputPath)Avalonia.FreeDesktop.dll" />
-      <ForeignBackend Include="$(OutputPath)Avalonia.FreeDesktop.AtSpi.dll" />
-      <ForeignBackend Include="$(OutputPath)Tmds.DBus.Protocol.dll" />
-      <ForeignBackend Include="$(OutputPath)Avalonia.DesignerSupport.dll" />
-      <ForeignBackend Include="$(OutputPath)av_libglesv2.dll" />
+      <MacSettingsAppFiles Include="$(MSBuildThisFileDirectory)..\..\ThrumHapticsSettingsMac\bin\$(Configuration)\publish\*.*" />
     </ItemGroup>
-    <Delete Files="@(ForeignBackend)" />
+    <Copy SourceFiles="@(MacSettingsAppFiles)" DestinationFolder="$(OutputPath)" />
 
     <Message Text="🍎 macOS settings application copied into plugin output" Importance="High" />
   </Target>

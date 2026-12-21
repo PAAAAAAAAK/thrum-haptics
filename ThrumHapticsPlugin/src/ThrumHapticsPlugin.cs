@@ -89,10 +89,17 @@ namespace Loupedeck.ThrumHapticsPlugin
                 var startInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = exePath,
-                    Arguments = SettingsServer.PipeName,
                     UseShellExecute = false,
                     WorkingDirectory = pluginDir,
                 };
+
+                // ArgumentList, NOT Arguments. The pipe name ends in the Windows user
+                // name, and that can contain a space. Passed as a plain string it was
+                // split there, so the settings app looked for "...Settings.Maria" while
+                // the plugin served "...Settings.Maria Lopez" - and reported that it
+                // could not reach the plugin, while launching it by hand worked
+                // (issue #2). ArgumentList quotes each entry, so it arrives whole.
+                startInfo.ArgumentList.Add(SettingsServer.PipeName);
 
                 // The settings application's output is captured PERMANENTLY on macOS.
                 // This was once marked as probe code to delete "once the launch path

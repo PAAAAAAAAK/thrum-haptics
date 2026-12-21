@@ -33,6 +33,26 @@
 
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
 
+    <!-- ONE FILE, so that nothing can be taken out of it on the way to the user.
+
+         MEASURED: the Logi Marketplace distributes this plugin with SkiaSharp.dll
+         and libSkiaSharp.dylib removed from it - presumably because the Plugin
+         Service ships its own copy for in-process plugins. This window is a
+         separate process and cannot use that copy, so for everyone who installed
+         from the Marketplace it crashed on startup looking for SkiaSharp (issue
+         #3), while the same package installed from its file worked. Bundled,
+         there are no Skia files left to remove.
+
+         Managed code loads straight from the bundle; the native libraries (Skia,
+         HarfBuzz, Avalonia's own) are unpacked to a cache folder on first run,
+         where the runtime finds them by name. That is the arrangement Avalonia
+         documents for single-file. IncludeAllContentForSelfExtract, which unpacks
+         everything, also works but the SDK now flags it as legacy.
+
+         Takes effect on publish, not build; the plugin's build publishes it. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+
     <!-- ReadyToRun was TRIED HERE AND REMOVED. Do not add it back without new
          evidence; it is the obvious fix and it does not work.
 
@@ -71,7 +91,8 @@
          copied, so the Dock tile and the store listing cannot drift apart. A bare
          executable has no bundle for macOS to read an icon from, so this is loaded
          at runtime - see MacDockIcon. -->
-    <None Include="..\assets\ThrumHaptics.png" Link="AppIcon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\assets\ThrumHaptics.png" Link="AppIcon.png" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <ItemGroup>
