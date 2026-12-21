@@ -137,6 +137,12 @@ foreach ($probe in @('bin\ThrumHapticsPlugin.dll', 'bin\ThrumHapticsSettings.exe
     }
 }
 
+# The macOS settings app must be ONE file. The Logi Marketplace removes SkiaSharp
+# files from the package it distributes, and a loose copy here would mean the
+# settings window crashing for every Marketplace user again (issue #3).
+$loose = Get-ChildItem (Join-Path $staging 'bin\mac') -File | Where-Object { $_.Name -match '(?i)skiasharp' }
+if ($loose) { throw "macOS settings app is not bundled; loose files: $($loose.Name -join ', ')" }
+
 $stale = Get-ChildItem $staging -Recurse -File | Where-Object { $_.Name -match '(?i)mxhaptic' }
 if ($stale) { throw "Files from the old plugin name survived: $($stale.Name -join ', ')" }
 
