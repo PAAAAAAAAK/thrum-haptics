@@ -147,6 +147,10 @@ pointer is left alone. A few things worth knowing:
 Step 3 is easy to miss — the prompt opens in Options+, not next to the file, so
 it can look as though nothing happened.
 
+Installed from a downloaded file, Options+ also warns that the package can't be
+verified. That's expected: Logitech signs the versions it distributes through
+the Marketplace, and a file from GitHub isn't one of them. It's safe to continue.
+
 That's it: clicks and scroll start responding immediately, with no setup.
 
 **If it feels too strong or too weak**, that's Logitech's own setting rather than
@@ -175,10 +179,11 @@ you to grant. If nothing buzzes, check System Settings → Privacy & Security �
 
 ### Settings window won't open
 
-If haptics work but pressing **Haptic Settings** does nothing, the settings
-window is missing the .NET runtime it runs on. The haptics themselves run inside
-Logi's own service, which is why they carry on regardless.
+If haptics work but pressing **Haptic Settings** does nothing, it is one of three
+things. The haptics run inside Logi's own service, which is why they carry on
+regardless.
 
+**The .NET runtime is missing.** The settings window runs on .NET 10 or newer.
 Install it from <https://dotnet.microsoft.com/download/dotnet/10.0>:
 
 - **macOS** — in the **.NET Runtime** column, choose **macOS → Arm64 →
@@ -189,8 +194,17 @@ Install it from <https://dotnet.microsoft.com/download/dotnet/10.0>:
 Then press Haptic Settings again; nothing needs restarting. Any version from 10
 upwards works.
 
-To confirm that this is the cause on macOS, the plugin's log says so in plain
-words:
+**On macOS, installed from the Logi Marketplace.** The Marketplace's version
+1.2.1 is missing two files the settings window needs, so the window crashes as it
+opens. Install 1.3.1 or later from
+[Releases](https://github.com/PAAAAAAAAK/thrum-haptics/releases) over it: from
+1.3.1 the window is a single file, with nothing to go missing.
+
+**On Windows, a message says it could not reach the plugin.** Before 1.3.1 the
+window could not be opened from Options+ when the Windows user name contains a
+space. Update to 1.3.1 or later.
+
+To find out which it is on macOS, the plugin's log says so in plain words:
 
 ```
 grep -i "settings" ~/Library/Application\ Support/Logi/LogiPluginService/Logs/plugin_logs/ThrumHaptics.log | tail -10
@@ -284,7 +298,7 @@ it to reload — so the plugin runs straight from your build output. Use
 To package a release, **use the script** rather than calling `pack` by hand:
 
 ```
-./tools/pack-release.ps1 -Version 1.3.0
+./tools/pack-release.ps1 -Version 1.3.1
 ```
 
 It builds each platform from a completely clean tree, nests the macOS output
